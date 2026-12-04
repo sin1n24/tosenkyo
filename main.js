@@ -28,7 +28,7 @@ const CFG = {
   fixedDt: 1 / 120,
   throwsPerGame: 5,                             // 五投勝負
 };
-const VERSION = 'v1.7';  // 画面の隅に小さく出す。更新内容はブログ記事の冒頭に
+const VERSION = 'v1.8';  // 画面の隅に小さく出す。更新内容はブログ記事の冒頭に
 // スワイプの強さ→投げの強さ。真ん中寄りに縮めて、ちょうど良い強さを出しやすくする（2026-11-14）
 const POWER = { center: 0.6, gain: 0.75 };
 
@@ -78,33 +78,33 @@ const MEI_EN = {
   kotsuri:      'The fan strikes only the pillow',
   nowaki:       'The pillow is toppled — a gale',
 };
-// 銘ごとのコツと出現率（参考値）。物理計算で試した結果から（2026-11-14、判定・物理の改訂後）
-//   夢浮橋だけ v1.6（形が0.5秒保たれたら確定）で測り直し：旧判定と同じ1.3万投を比べ、ばらばら 0.04%→0.22%、コツの範囲は約3倍（旧 rk 1% → 3%）
-//   r : 狙い・強さ・払い方をばらばらにした割合（v1.4 の物理で約4.4万投）
-//   rk: その銘のコツの範囲で投げた場合の割合（強さ×狙いの格子 約2万投から）
+// 銘ごとのコツと出現率（参考値）。v1.8 の物理・判定で測り直し（2026-12-04）
+//   r : 狙い・強さ・払い方をばらばらにした1万投での割合（null＝1万投で未出現）
+//   rb: 強さを中くらい〜やや強め（0.55〜0.85）、狙いを蝶の付近に絞り、払い方はばらばらにした2万投での割合（r が null の銘だけ表示）
+//   rk: コツ通りに投げた場合の割合（一番出やすい投げ方に、人の手のぶれ程度の揺らぎを加えて各120投）
 // 強さの目安（scoresNote3 と同じ）：半分弱＝画面の高さの1/4を約0.5秒／半分ほど＝1/4を約0.4秒／やや強め＝1/3を約0.3秒
 const MEI_TIP = {
-  yumeukihashi: { r: '0.2%', rk: '3%', ja: '円を描く払いで強めに（輪を描きながら画面の半分ほどを約0.5秒）。扇が床に触れず枕と蝶に架かり、蝶が一瞬でも立っていて、その形が約0.5秒保たれれば成る（その瞬間で止まる）', en: 'A firm circling swipe (loop as you go, about half the screen in ~0.5 s). The fan must rest on the pillow and the butterfly, off the floor, the butterfly must have stood at least for a moment, and the shape must hold for about half a second (it freezes right then)' },
-  kiritsubo:    { r: '0.04%', rk: '1.3%', ja: 'まっすぐ、半分ほどの力で蝶の上の方を。蝶を弾き出し、扇だけが床に触れず枕の上に残れば成る', en: 'Straight at about half strength, aimed high. Knock the butterfly off and leave the fan on the pillow, off the floor' },
-  mio:          { r: '0.3%', rk: '2%', ja: '桐壺と同じ投げ方で、蝶が倒れれば澪標。弧を描いてやや強めでも出やすい', en: 'Thrown like Kiritsubo — if the butterfly falls, it is Miotsukushi. A firm arcing swipe also works' },
-  ukifune:      { r: '0.3%', rk: '0.9%', ja: '弧を描く払いで、半分ほどの力。蝶が床に触れず扇の上に立てば成る。珍しい', en: 'An arcing swipe at about half strength. The butterfly must stand on the fan, off the floor — rare' },
-  akashi:       { r: '4.8%', rk: '11%', ja: 'まっすぐ、やや強めで蝶の下半分を。蝶が床に立てば成る', en: 'Straight and a bit firm, at the lower half of the butterfly — it must land standing' },
-  kobai:        { r: '1.2%', rk: '13%', ja: 'まっすぐ、半分弱の力で。扇が枕の上に立ち、蝶が立ったまま残れば成る', en: 'Straight, a little under half strength. The fan climbs onto the pillow while the butterfly stays standing' },
-  hananoen:     { r: '0.3%', rk: '1.2%', ja: '弧を描く払いで、やや強めに。蝶が床に着かず枕の縁に引っ掛かれば成る', en: 'An arcing swipe, a bit firm. The butterfly must catch on the pillow’s edge without touching the floor' },
-  suma:         { r: '5.2%', rk: '6%', ja: 'まっすぐ、やや強めで。夢浮橋のあと一歩', en: 'Straight and a bit firm — one step short of Yume no Ukihashi' },
-  yugao:        { r: '1.5%', rk: '8%', ja: '弧を描く払いで、半分ほどの力', en: 'An arcing swipe at about half strength' },
-  matsukaze:    { r: '1.4%', ja: '半分ほどの力で蝶の上の方に当てると、蝶が枕の上に倒れて残る', en: 'Half strength at the top of the butterfly can leave it lying on the pillow' },
-  hanachirusato:{ r: '15%', ja: '蝶は落とせている。強さを少し変えると上位の銘へ', en: 'You hit the butterfly — adjust your strength a little for higher forms' },
-  sekiya:       { r: '20%', ja: '弱め（画面の1/5をゆっくり約0.8秒）だと、蝶は残り扇が枕に触れる', en: 'A soft throw (a fifth of the screen, slowly, ~0.8 s) leaves the butterfly and touches the pillow' },
-  tenarai:      { r: '24%', ja: '強すぎると、扇は蝶を越えて飛び去る', en: 'Too strong and the fan sails over everything' },
-  kotsuri:      { r: '24%', ja: '弱すぎると、枕を打つだけで終わる', en: 'Too soft and the fan just taps the pillow' },
-  nowaki:       { r: '1.8%', ja: 'とても強い払い、とくに弧・円・ジグザグで枕を倒しやすい', en: 'Very hard swipes — especially arcs, circles and zigzags — topple the pillow' },
+  yumeukihashi: { r: null, rb: '0.06%', rk: '2%', ja: '円かジグザグを描く払いで、やや強めに蝶の中ほどから上を。扇が床に触れず枕と立った蝶に架かり、蝶が立ったまま、その形が約0.5秒保たれれば成る（その瞬間で止まる）。蝶が倒れた橋は須磨', en: 'A firm circling or zigzag swipe at the middle-to-upper butterfly. The fan must bridge the pillow and a standing butterfly, off the floor, and hold for about half a second with the butterfly still standing (it freezes right then). A bridge on a fallen butterfly is Suma' },
+  kiritsubo:    { r: null, rb: '0.015%', rk: '2.5%', ja: 'ジグザグの払いで、やや強めに蝶の下の方を。蝶を弾き出して床に立たせ、扇だけが枕の天面の上に載れば成る（枕の縁にもたれるだけでは不可）', en: 'A firm zigzag swipe, aimed low. Knock the butterfly off so it lands standing, and leave the fan lying on top of the pillow (merely leaning on the edge does not count)' },
+  mio:          { r: '0.02%', rb: '0.04%', rk: '18%', ja: '桐壺と同じ投げ方で、蝶が倒れれば澪標。扇が枕の天面の上に載ること（縁にもたれるだけなら須磨）', en: 'Thrown like Kiritsubo — if the butterfly falls, it is Miotsukushi. The fan must lie on top of the pillow (leaning on the edge is Suma)' },
+  ukifune:      { r: '0.22%', rk: '6%', ja: 'まっすぐ、半分弱の力で。床に落ちた扇の上に、蝶が立って乗れば成る', en: 'Straight, a little under half strength. The butterfly must land standing on the fan lying on the floor' },
+  akashi:       { r: '3.6%', rk: '12%', ja: 'まっすぐ、半分ほどの力で蝶の中ほどを。蝶が床にまっすぐ立てば成る', en: 'Straight at about half strength, at the middle of the butterfly — it must land standing upright' },
+  kobai:        { r: '0.17%', rk: '31%', ja: 'まっすぐ、半分弱の力で。蝶は枕の上で少しも動かず、扇が枕に上がれば成る（蝶が動けば関屋）', en: 'Straight, a little under half strength. The butterfly must not move at all while the fan climbs the pillow (if it shifts, it is Sekiya)' },
+  hananoen:     { r: '0.13%', ja: '弧を描く払いで、やや強めに。蝶が床に着かず枕の縁に引っ掛かれば成る', en: 'An arcing swipe, a bit firm. The butterfly must catch on the pillow’s edge without touching the floor' },
+  suma:         { r: '4.9%', ja: 'やや強めで。扇が枕に寄り添い、蝶は落ちる。夢浮橋のあと一歩', en: 'A bit firm. The fan leans on the pillow and the butterfly falls — one step short of Yume no Ukihashi' },
+  yugao:        { r: '1.7%', ja: '弧を描く払いで、半分ほどの力', en: 'An arcing swipe at about half strength' },
+  matsukaze:    { r: '1.3%', ja: '半分ほどの力で蝶の上の方に当てると、蝶が枕の上に倒れて残る', en: 'Half strength at the top of the butterfly can leave it lying on the pillow' },
+  hanachirusato:{ r: '19%', ja: '蝶は落とせている。強さを少し変えると上位の銘へ', en: 'You hit the butterfly — adjust your strength a little for higher forms' },
+  sekiya:       { r: '19%', ja: '弱め（画面の1/5をゆっくり約0.8秒）だと、蝶は残り扇が枕に触れる', en: 'A soft throw (a fifth of the screen, slowly, ~0.8 s) leaves the butterfly and touches the pillow' },
+  tenarai:      { r: '30%', ja: '強すぎると、扇は蝶を越えて飛び去る', en: 'Too strong and the fan sails over everything' },
+  kotsuri:      { r: '19%', ja: '弱すぎると、枕を打つだけで終わる', en: 'Too soft and the fan just taps the pillow' },
+  nowaki:       { r: '0.8%', ja: 'とても強い払い、とくに弧・円・ジグザグで枕を倒しやすい', en: 'Very hard swipes — especially arcs, circles and zigzags — topple the pillow' },
 };
 function meiTipHtml(id) {
   const t = MEI_TIP[id];
   const ja = lang === 'ja';
   const rate = t.r == null
-    ? (ja ? '約12万投で未出現（0.003%未満）' : 'Not seen in ~120k throws (<0.003%)')
+    ? (ja ? `ばらばら1万投では未出現（強さと狙いを絞ると約${t.rb}）` : `Not seen in 10k random throws (≈${t.rb} with focused strength and aim)`)
     : (ja ? `出現率 約${t.r}` : `Rate ≈${t.r}`) + (t.rk ? (ja ? `（コツ通りなら約${t.rk}）` : ` (≈${t.rk} with the tip)`) : '');
   return `<span class="tip">${ja ? 'コツ：' : 'Tip: '}${ja ? t.ja : t.en}</span><span class="rate">${rate}</span>`;
 }
@@ -118,7 +118,7 @@ const L = {
     btnResume: '続ける', btnClose: '閉じる', soundOn: '音：鳴', soundOff: '音：消',
     resultLabel: '結びの一巻', bestLabel: 'これまでの最高 ',
     scoresNote1: '扇・蝶・枕のかたちに、源氏物語五十四帖の名を借りて点を定めます。',
-    scoresNote3: '【出現率について】物理計算で4万投を試した参考値です（狙い・強さ・払い方をばらばらにした場合）。「コツ通り」は、その銘のコツの範囲で投げた場合の割合です。強さの目安は、半分弱＝画面の高さの1/4を約0.5秒、半分ほど＝1/4を約0.4秒、やや強め＝1/3を約0.3秒で払う程度。結果は端末の速さによらず同じです。',
+    scoresNote3: '【出現率について】物理計算で試した参考値です（狙い・強さ・払い方をばらばらにした1万投）。「コツ通り」は、その銘のコツの範囲で投げた場合の割合です。強さの目安は、半分弱＝画面の高さの1/4を約0.5秒、半分ほど＝1/4を約0.4秒、やや強め＝1/3を約0.3秒で払う程度。結果は端末の速さによらず同じです。',
     scoresNote2: '【流派について】銘とその点は流派ごとに異なります。本作の銘定は、都御流の源氏物語形式を基に、御扇流・其扇流などの定めを参考にした独自のものです。',
     tips: [
       '<b>ふわりと投じる。</b>力任せは扇の乱れのもと。枕を倒せば「野分」、大きく点を失います。',
@@ -140,7 +140,7 @@ const L = {
     btnResume: 'Resume', btnClose: 'Close', soundOn: 'Sound: On', soundOff: 'Sound: Off',
     resultLabel: 'Final Tally', bestLabel: 'Best: ',
     scoresNote1: 'Each final arrangement of fan, butterfly and pillow is a “mei” — a form named after a chapter of the Tale of Genji, each worth its own points.',
-    scoresNote3: 'About the rates: reference values from 40,000 simulated throws with random aim, strength and swipe. “With the tip” is the rate when throwing as the tip says. Strength guide: a little under half = a quarter of the screen height in ~0.5 s; about half = a quarter in ~0.4 s; a bit firm = a third in ~0.3 s. Results are the same on any device.',
+    scoresNote3: 'About the rates: reference values from 10,000 simulated throws with random aim, strength and swipe. “With the tip” is the rate when throwing as the tip says. Strength guide: a little under half = a quarter of the screen height in ~0.5 s; about half = a quarter in ~0.4 s; a bit firm = a third in ~0.3 s. Results are the same on any device.',
     scoresNote2: 'About schools: forms and points vary by school. This game uses its own scoring based on the Miyako-Goryu Genji style, with reference to the Gosen-ryu and Kisen-ryu schools.',
     tips: [
       '<b>Toss gently.</b> Throwing hard scatters the fan — topple the pillow and “Nowaki” costs you 30 points.',
@@ -663,8 +663,10 @@ const AERO = {
   kLift: 0.025, kFloat: 0.75,       // kFloat: 飛翔中の見かけ重力軽減率
   kFlutter: 0.0005, kAlign: 0.0008, // kAlign: 面を上に保つ復元（滑空姿勢）
   vMax: 5, wMax: 10,                // 発散防止の上限
-  kSpentM: 7,                       // 枕に触れた後の勢いの尽き方（枕の上に残りやすくなる）
-  kSpent: 7,                        // 当たった後に扇の勢いが尽きる速さ（大きいほど枕の近くに留まる）
+  // 当たった後に扇の勢いが尽きる速さ（大きいほど枕の近くに留まる）。kSpentM は枕に触れた後。
+  // v1.1〜1.7 は 7（上位を出しやすくするため）。扇が枕に触れた途端に貼り付き、熟練者が澪標を3割出せたので v1.8 で 2.5 に
+  kSpentM: 2.5,
+  kSpent: 2.5,
 };
 const _v = new CANNON.Vec3(), _n = new CANNON.Vec3(), _tmp = new CANNON.Vec3();
 const UPV = new CANNON.Vec3(0, 1, 0);
@@ -1092,7 +1094,10 @@ function touchNow() {
     ff: has(fanBody, floorBody), cf: has(choBody, floorBody),
   };
 }
-const JUDGE = { choUp: 0.72 };  // 蝶が「立っている」とみなす傾きの限度（上向き成分。0.72 ≒ 44°まで）
+// 蝶の傾きの限度（上向き成分）。choUp は「伏していない」（0.72 ≒ 44°まで）、stand は銘の条件の「立つ」（v1.8、0.9 ≒ 26°まで）
+// still：紅梅の「蝶は動ぜず」の許容（台座の中心が初めの位置から動いた距離 m）
+// rest：澪標・桐壺の「扇 枕の上に憩う」で、扇の重心が枕の天面の縁から内側へ入っていなければならない量 m（負の値＝内側。縁際は憩うと言わない）
+const JUDGE = { choUp: 0.72, stand: 0.9, still: 0.004, rest: -0.01 };
 let lastInput = null;
 // 夢浮橋の「蝶が一瞬でも立った」を見張る（宣言は resetBodies より前）
 //   a: 扇が床に触れず、枕と立った蝶に架かった瞬間があった
@@ -1106,17 +1111,17 @@ function watchBridge() {
     const o = a === fanBody ? b : a;
     if (o === makuraBody) fm = true; else if (o === choBody) fc = true; else if (o === floorBody) ff = true;
   }
-  const up = upY(choBody) > JUDGE.choUp;
+  const up = upY(choBody) > JUDGE.stand;
   if (DEBUG && window.dbgWatchFn) window.dbgWatchFn({ fm, fc, ff, cf, cm: world.contacts.some(c => (c.bi === choBody && c.bj === makuraBody) || (c.bj === choBody && c.bi === makuraBody)),
     up: +upY(choBody).toFixed(2), mk: +upY(makuraBody).toFixed(2), cy: +choBody.position.y.toFixed(3), fv: +fanBody.velocity.length().toFixed(3), cv: +choBody.velocity.length().toFixed(3), seen: bridgeUpSeen });
   if (up && fm && fc && !ff) seenUp.a = true;
   if (up && cf) seenUp.c = true;
   bridgeUpSeen = seenUp.a || seenUp.c;
-  // 凍結の見張り：直近 HOLD.n 刻みのあいだ、扇は一度も床に触れず、枕は倒れず、蝶は枕の上にいない。
-  // 蝶は今立っているか、途中で一瞬でも立った（v1.4 の夢浮橋の決まりのまま）。
+  // 凍結の見張り：直近 HOLD.n 刻みのあいだ、扇は一度も床に触れず、枕は倒れず、蝶は枕から落ちて床に立ち続けている。
+  // v1.8：蝶は「今」立っていることが必須（v1.4〜1.7 は途中で一瞬立てば可で、倒れた蝶の橋も夢浮橋になっていた）。
   // 接触は刻みごとにちらつくので、扇と枕・扇と蝶の接触は「大半の刻み」で足りるとする
   const choOff = choBody.position.y < MAKURA.h - 0.03;
-  const ok = !ff && choOff && (up || bridgeUpSeen) && upY(makuraBody) >= 0.55;
+  const ok = !ff && choOff && up && upY(makuraBody) >= 0.55;
   if (!ok) { holdBuf.length = 0; return; }
   holdBuf.push((fm ? 1 : 0) | (fc ? 2 : 0));
   if (holdBuf.length > HOLD.n) holdBuf.shift();
@@ -1132,7 +1137,7 @@ function freezeYume() {
   for (const b of physBodies) { b.velocity.setZero(); b.angularVelocity.setZero(); }
 }
 // 物理・判定を変えたら上げる。番付の記録はこの版が同じものだけ再生で確かめる
-const PHYS_VER = 'p7';
+const PHYS_VER = 'p8';
 function simThrow(inp, frameDt = 1 / 60) {
   const keep = state;
   simMode = true;
@@ -1155,33 +1160,42 @@ function judge() {
   const mk = makuraBody.position, ch = choBody.position, fn = fanBody.position;
   const mkTop = mk.y + MAKURA.h / 2;
   const makuraDown = upY(makuraBody) < 0.55;
-  const choUp = upY(choBody) > JUDGE.choUp;
+  const choUp = upY(choBody) > JUDGE.choUp;     // 伏していない
+  const choStand = upY(choBody) > JUDGE.stand;  // 立っている（銘の条件の「立つ」）
   // 蝶が枕の上に載っている
   const choOnMakura = !makuraDown && t.cm && ch.y > mkTop - 0.03;
+  // 蝶が枕から落ち、床に立っている
+  const choFloorStand = !makuraDown && t.cf && !t.cm && choStand;
   // 扇が床に触れず、枕の上に掛かっている
   const fanOnMakura = !makuraDown && t.fm && !t.ff && fn.y > mkTop - 0.06;
+  // 扇が枕の上に憩う（v1.8）：床にも蝶にも触れず、枕だけに支えられ、重心が枕の天面の上にある（もたれているだけは不可）
+  const fanRest = fanOnMakura && !t.fc && fn.y > mkTop - 0.01
+    && Math.abs(fn.x - mk.x) < MAKURA.w / 2 + JUDGE.rest && Math.abs(fn.z - mk.z) < MAKURA.d / 2 + JUDGE.rest;
   // 扇が床に触れず、枕と蝶だけに支えられている＝橋
   const bridge = !makuraDown && t.fm && t.fc && !t.ff;
-  // 夢浮橋＝最後に橋の形で止まり、蝶が今も立っているか、途中で一瞬でも立った（v1.4）
   // 蝶が床に触れず、扇の上に載っている
   const choOnFan = t.fc && !t.cf && !t.cm && ch.y > fn.y;
   // 蝶が床に触れず、枕の縁に引っ掛かっている
   const choHanging = !choOnMakura && t.cm && !t.cf;
+  // 蝶は動ぜず（v1.8）：初めの位置からほとんど動かず、まっすぐ立ったまま
+  const choStill = Math.hypot(ch.x - mk.x, ch.z - mk.z) < JUDGE.still && upY(choBody) > 0.98;
 
   let id;
   if (makuraDown) id = 'nowaki';
   else if (choOnMakura) {
     if (choUp) {
-      if (fanOnMakura) id = 'kobai';
+      if (fanOnMakura && choStill && choStand) id = 'kobai';
       else if (t.fm) id = 'sekiya';
       else if (contacts.fanMakura) id = 'kotsuri';
       else id = 'tenarai';
     } else id = 'matsukaze';
   } else {
-    if (fanOnMakura) id = choUp ? 'kiritsubo' : 'mio';
+    // 夢浮橋は凍結（freezeYume）で0.5秒保たれた橋だけ。止まった瞬間の一度きりの橋は夢浮橋にしない（v1.6 の考え方）
+    if (fanRest) id = choFloorStand ? 'kiritsubo' : 'mio';
     else if (choHanging) id = 'hananoen';
-    else if (choOnFan) id = choUp ? 'ukifune' : 'yugao';
-    else if (choUp) id = 'akashi';
+    else if (choOnFan && choStand && t.ff) id = 'ukifune';   // 落ちた扇（床の上）に蝶が立って乗る
+    else if (choOnFan && !choUp) id = 'yugao';
+    else if (choFloorStand) id = 'akashi';
     else if (t.fm) id = 'suma';
     else id = 'hanachirusato';
   }
@@ -1256,7 +1270,7 @@ function nextThrow() {
 const H = Math.PI / 2;
 const CHO_ON_MAKURA = { p: [0, 0.3075, 0], r: [0, 0, 0] };
 const FAN_LEAN = { p: [0, 0.10, 0.09], r: [1.0, 0.15, 0] };       // 枕の前面にもたれる
-const FAN_ON_MAKURA = { p: [0, 0.29, 0.03], r: [0.35, 0.3, 0] };       // 少し傾けて面を見せる
+const FAN_ON_MAKURA = { p: [0, 0.29, 0.012], r: [0.35, 0.3, 0] };       // 少し傾けて面を見せる
 const MEI_POSE = {
   // 扇の幅で、枕の上端から床に立つ蝶の頭へ斜めに架かる（高低差0.175÷幅0.30 → 約36°）
   yumeukihashi: { cho: { p: [0.27, 0.0375, 0.02], r: [0, -0.25, 0] }, fan: { p: [0.152, 0.19, 0.0], r: [0, 0, -0.62] } },
@@ -1673,18 +1687,26 @@ let verifyGen = 0;
 function verifyEntries(list) {
   const ja = lang === 'ja';
   const gen = ++verifyGen;
-  let i = 0;
-  const step = () => {
+  let i = 0, fin = 0;
+  const step = async () => {
     if (gen !== verifyGen) return;
     if (i >= list.length || $('modal-rank').classList.contains('hidden') || state !== 'title') { if (state === 'title') resetBodies(); return; }
     const e = list[i++];
-    // 版が違っても今の物理で計算し直し、同じ銘なら確認済み。違えば、同じ版なら改ざんの疑い、旧版なら判定が変わっただけ
-    let ok = false, got = [];
-    try { got = e.throws.map(t => simThrow(t)); ok = got.every((id, k) => id === e.ids[k]); } catch (err) { ok = false; }
+    // 記録した版の物理で計算し直す。旧版は old/<版>/ の写しで（v1.8〜）。写しの無い版（v1.3以前）は今の物理で計算する
+    let ok = false, got = [], via = null;
+    try {
+      if (e.ver !== PHYS_VER && OLD_PHYS[e.ver]) { const k = await oldPhys(e.ver); got = e.throws.map(t => k.sim(t)); via = e.ver; }
+      else got = e.throws.map(t => simThrow(t));
+      ok = got.every((id, k) => id === e.ids[k]);
+    } catch (err) { ok = false; }
+    if (gen !== verifyGen) return;
+    fin++;
     // 同じ版で合わないとき、記録した端末と計算の指紋が違えば端末差（改ざんとは限らない）
     const devDiff = !ok && e.ver === PHYS_VER && e.sig && e.sig !== physSig();
     let res;
-    if (ok) { res = 'ok'; e.ck.textContent = ja ? '✓ 再生で確認' : '✓ verified'; e.ck.classList.add('ok'); }
+    if (ok && via) { res = 'ok'; e.ck.textContent = ja ? `✓ ${OLD_PHYS[via]}の物理で確認` : `✓ verified (${OLD_PHYS[via]})`; e.ck.classList.add('ok'); }
+    else if (ok) { res = 'ok'; e.ck.textContent = ja ? '✓ 再生で確認' : '✓ verified'; e.ck.classList.add('ok'); }
+    else if (via) { res = 'ng'; e.ck.textContent = ja ? '⚠ 再生と不一致' : '⚠ mismatch'; e.ck.classList.add('ng'); }
     else if (e.ver !== PHYS_VER) { res = 'old'; e.ck.textContent = ja ? '旧版の記録' : 'older version'; }
     else if (devDiff) { res = 'device'; e.ck.textContent = ja ? `端末の計算差（${e.env}）` : `device difference (${e.env})`; }
     else { res = 'ng'; e.ck.textContent = ja ? '⚠ 再生と不一致' : '⚠ mismatch'; e.ck.classList.add('ng'); }
@@ -1697,7 +1719,7 @@ function verifyEntries(list) {
   // 全件見終えたら、照合の結果を受け皿に残す（端末どうしの計算差を後で調べるため。1日1回まで）
   const done = () => {
     if (gen !== verifyGen) return;
-    if (i < list.length) { if (!$('modal-rank').classList.contains('hidden') && state === 'title') setTimeout(done, 500); return; }
+    if (fin < list.length) { if (!$('modal-rank').classList.contains('hidden') && state === 'title') setTimeout(done, 500); return; }
     if (!checks.length) return;
     const day = new Date().toISOString().slice(0, 10);
     try { if (localStorage.getItem('tosenkyo_checked') === day) return; localStorage.setItem('tosenkyo_checked', day); } catch (err) { /* 保存できない環境 */ }
@@ -1706,7 +1728,47 @@ function verifyEntries(list) {
   };
   setTimeout(done, 500);
 }
+// 旧版の物理の写し（tools/archive_old.py で old/<版>/ に作る）。番付の旧版の記録は、その版の物理で照合・再生する。
+// 物理・判定を変えて PHYS_VER を上げるときは、変える前の版の写しを作ってここに足す
+const OLD_PHYS = { p5: 'v1.4〜1.5', p6: 'v1.6', p7: 'v1.7' };
+const oldPhysCache = {};
+function waitTsk(frame, ms = 30000) {
+  return new Promise((res, rej) => {
+    const t0 = Date.now();
+    const poll = () => {
+      try { const k = frame.contentWindow && frame.contentWindow.__tsk; if (k) return res(k); } catch (err) { /* 読み込み中 */ }
+      if (Date.now() - t0 > ms) return rej(new Error('old physics timeout'));
+      setTimeout(poll, 100);
+    };
+    poll();
+  });
+}
+// 照合用：見えない iframe で旧版を開き、その版の simThrow を使う（版ごとに1つ）
+function oldPhys(ver) {
+  if (!oldPhysCache[ver]) {
+    const f = document.createElement('iframe');
+    f.src = `old/${ver}/index.html`; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;left:-20px;top:-20px;width:8px;height:8px;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(f);
+    oldPhysCache[ver] = waitTsk(f).catch((err) => { delete oldPhysCache[ver]; f.remove(); throw err; });
+  }
+  return oldPhysCache[ver];
+}
+// 再生用：旧版を全画面の iframe で開き、その版で五投を再生する
+function startOldReplay(e) {
+  const ja = lang === 'ja';
+  hide($('modal-rank'));
+  const wrap = document.createElement('div');
+  wrap.id = 'old-replay';
+  wrap.innerHTML = `<iframe src="old/${e.ver}/index.html" title="replay"></iframe>` +
+    `<div class="old-bar"><span>${ja ? `${OLD_PHYS[e.ver]}の物理で再生` : `Replaying with ${OLD_PHYS[e.ver]} physics`}</span>` +
+    `<button class="btn-sub">${ja ? '閉じる' : 'Close'}</button></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('button').addEventListener('click', () => { snd.tap(); wrap.remove(); });
+  waitTsk(wrap.querySelector('iframe')).then(k => k.replay({ name: e.name, throws: e.throws })).catch(() => wrap.remove());
+}
 function startReplay(e) {
+  if (e.ver && e.ver !== PHYS_VER && OLD_PHYS[e.ver]) return startOldReplay(e);
   hide($('modal-rank'));
   resetBodies();
   replay = { name: e.name, throws: e.throws, i: 0 };
@@ -2004,8 +2066,9 @@ if (DEBUG) {
     if (state === 'aim') startSwipe();
     setTimeout(() => launchFan(power, 0), 1000);
   };
+  window.dbgJudgeCfg = JUDGE;   // 判定の閾値を試算で動かす用
   // 検証用：描画せずに一投を最後まで計算して銘を返す（実際の物理・判定と同じ関数を使う）
-  window.dbgSim = (power, ax, ay, azimuth = 0, form = 'straight', g = {}, frameDt = 1 / 60) => {
+  window.dbgSim =(power, ax, ay, azimuth = 0, form = 'straight', g = {}, frameDt = 1 / 60) => {
     const id = simThrow({ p: power, x: ax, y: ay, a: azimuth, f: form, g }, frameDt);
     state = 'title';
     return id;

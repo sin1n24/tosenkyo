@@ -115,6 +115,7 @@ function doPost(e) {
   if (!d || typeof d !== 'object') return json_({ ok: false, error: 'bad json' });
   if (d.action === 'delete') return deleteByName_(d);
   if (d.action === 'check') return logChecks_(d);
+  if (d.action === 'dump') return dump_(d);
   const name = cleanName_(d.name);
   if (!name) return json_({ ok: false, error: 'name' });
   const ids = d.ids, th = d.throws;
@@ -170,6 +171,16 @@ function deleteByName_(d) {
   }
   clearListCache_(month);
   return json_({ ok: true, deleted: n });
+}
+
+// 管理用：全記録と照合ログを読む（読むだけ。ADMIN_KEY が空なら無効）
+function dump_(d) {
+  if (overLimit_()) return json_({ ok: false, error: 'busy' });
+  if (!ADMIN_KEY || d.key !== ADMIN_KEY) return json_({ ok: false, error: 'forbidden' });
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const conv = (vals) => vals.map((r) => r.map((v) => (v instanceof Date ? v.toISOString() : v)));
+  const ck = ss.getSheetByName('checks');
+  return json_({ ok: true, records: conv(sheet_().getDataRange().getValues()), checks: ck ? conv(ck.getDataRange().getValues()) : [] });
 }
 
 // 初回だけエディタから実行して権限を承認する（承認しないと /exec が 403 になる）
