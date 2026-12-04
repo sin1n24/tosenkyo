@@ -294,10 +294,12 @@ function makeCanvasTexture(w, h, draw) {
   });
   const mousen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.68, 2.7),
-    new THREE.MeshStandardMaterial({ map: mousenTex, roughness: 0.96 })
+    // 床（y=0）すれすれに敷き、床とのちらつきは polygonOffset で防ぐ。
+    // 以前は 3mm 浮かせていたため、床に落ちた扇や蝶の台座の下側を毛氈の赤が貫いて見えた
+    new THREE.MeshStandardMaterial({ map: mousenTex, roughness: 0.96, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })
   );
   mousen.rotation.x = -Math.PI / 2;
-  mousen.position.set(0, 0.003, 0.75);
+  mousen.position.set(0, 0.0003, 0.75);
   mousen.receiveShadow = true;
   scene.add(mousen);
 
@@ -515,6 +517,8 @@ function withModel(name, buildFallback, offY = 0) {
 const makuraMesh = withModel('makura', buildMakuraMesh); scene.add(makuraMesh);
 const choMesh = withModel('cho', buildChoMesh, -CHO_COM); scene.add(choMesh);
 const fanMesh = withModel('fan', buildFanMesh); scene.add(fanMesh);
+// 扇の模型は厚み ±7mm、当たり判定は ±6mm（flatPrism）。床に伏せた扇の下面が床・毛氈に潜らないよう、見た目の厚みを判定に合わせる
+fanMesh.children[0].scale.y = 0.8;
 
 /* ---------- 物理 ---------- */
 const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
